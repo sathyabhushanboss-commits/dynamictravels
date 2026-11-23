@@ -17,7 +17,7 @@ export default function CookieConsent() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (!getConsent()) setShow(true);
-    }, 1800);
+    }, 60_000);
     const reopen = () => setShow(true);
     window.addEventListener('dt-open-cookies', reopen);
     return () => {
