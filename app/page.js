@@ -84,6 +84,7 @@ const FLEET = [
   { name: "Innova Hycross", seats: 7, img: "hybrid11", tag: "Hybrid comfort", from: 3500 },
   { name: "Toyota Fortuner", seats: 7, img: "fortuner11", tag: "Premium SUV", from: 5500 },
   { name: "Force Urbania", seats: 17, img: "urbania11", tag: "9 – 17 seater luxury", from: 9000 },
+  { name: "Toyota Commuter", seats: 13, img: "commuter11", tag: "HiAce · 13 seater AC", from: 11000 },
   { name: "Tempo Traveller", seats: 12, img: "tt11", tag: "12 seater · AC ₹9,000 · Non-AC ₹8,600", from: 8600 },
   { name: "Mini Bus", seats: 21, img: "mini11", tag: "21 seater · on enquiry", from: null },
 ];
@@ -124,7 +125,7 @@ const MOMENTS = [
 const FAQS = [
   { q: "How do I book a cab with Dynamic Travels?", a: "Use the booking form on this page — choose your trip type, enter pickup and drop, pick a date and select a vehicle. You can also call or WhatsApp us 24/7 and we'll book it for you." },
   { q: "Do you provide Bangalore airport taxi service at night?", a: "Yes. Airport pickups and drops to Kempegowda International Airport run 24 hours a day, 7 days a week, including early-morning and late-night flights." },
-  { q: "Which vehicles can I rent?", a: "Sedans (Swift Dzire, Etios), Innova Crysta, Innova Hycross, Toyota Fortuner, Force Urbania (9–17 seater), 12-seater Tempo Travellers, 21-seater mini buses and 50-seater coaches." },
+  { q: "Which vehicles can I rent?", a: "Sedans (Swift Dzire, Etios), Innova Crysta, Innova Hycross, Toyota Fortuner, Force Urbania (9–17 seater), Toyota Commuter (13 seater), 12-seater Tempo Travellers, 21-seater mini buses and 50-seater coaches." },
   { q: "How is the fare calculated?", a: "Fares are based on distance and trip type — per-km rates for airport and outstation trips, fixed hourly packages for local rentals — plus 5% GST. Tolls, state permits and parking are extra as applicable. You see the full fare before you confirm." },
   { q: "Can I pay after the ride?", a: "Yes. Choose 'Pay after ride' and settle with the driver by cash or UPI. You can also lock your booking with a 25% advance or pay 100% online through Razorpay." },
   { q: "Do you arrange outstation and multi-day tours?", a: "Absolutely. We run round trips and multi-day tours from Bengaluru to Mysore, Coorg, Ooty, Wayanad, Chikmagalur, Hampi, Goa, Kerala, Tirupati and across South India." },
@@ -266,6 +267,7 @@ function TrustStrip() {
     { name: "Innova Hycross", img: "hybrid11", seats: 7 },
     { name: "Toyota Fortuner", img: "fortuner11", seats: 7 },
     { name: "Force Urbania", img: "urbania11", seats: 17 },
+    { name: "Toyota Commuter", img: "commuter11", seats: 13 },
     { name: "Tempo Traveller", img: "tt11", seats: 12 },
     { name: "Mini Bus", img: "mini11", seats: 21 },
   ];

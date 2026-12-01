@@ -447,6 +447,19 @@
         "flat": 5500,
         "minKm": 0
       }
+    },
+    "toyota_commuter": {
+      "label": "Toyota Commuter",
+      "subLabel": "13 seater, AC — Toyota HiAce",
+      "seats": 13,
+      "tripTypes": [
+        "airport"
+      ],
+      "enquiryOnly": false,
+      "airport": {
+        "flat": 11000,
+        "minKm": 0
+      }
     }
   },
   "seededIds": [
@@ -469,6 +482,7 @@
     "urbania_16_seater",
     "urbania_17_seater",
     "urbania_9_seater",
-    "urbania_luxury"
+    "urbania_luxury",
+    "toyota_commuter"
   ]
 }

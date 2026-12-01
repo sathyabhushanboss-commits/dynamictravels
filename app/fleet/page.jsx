@@ -105,6 +105,17 @@ const fleetCategories = [
     ],
   },
   {
+    category: "Toyota Commuter",
+    anchor: "toyota-commuter",
+    description:
+      "Premium Toyota HiAce Commuter van with comfortable AC seating for family trips, airport groups and corporate travel.",
+    vehicles: [
+      // Rate card is airport-only until local / outstation rates are added
+      // in /admin/rates.
+      { name: "Toyota Commuter", folder: "toyota-commuter", seats: 13, from: 11000, images: imgs("commuter"), options: [{ label: "13 Seater AC", rateIds: ["toyota_commuter"] }] },
+    ],
+  },
+  {
     category: "Tempo Traveller",
     anchor: "tempo-traveller",
     description:

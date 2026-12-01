@@ -6,6 +6,7 @@ import LogoutButton from './LogoutButton';
 const TABS = [
   { href: '/admin/dashboard', label: 'Bookings' },
   { href: '/admin/leads', label: 'Leads' },
+  { href: '/admin/payments', label: 'Payment Links' },
   { href: '/admin/rates', label: 'Rates & Fleet' },
   { href: '/admin/admins', label: 'Admins' },
 ];
