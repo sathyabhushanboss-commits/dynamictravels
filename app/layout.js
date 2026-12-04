@@ -178,6 +178,19 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
+        {/* Google tag (gtag.js) — Google Ads AW-624365562 */}
+        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-624365562" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-624365562');
+`,
+          }}
+        />
         <meta name="address" content={fullAddress} />
         <script
           type="application/ld+json"
