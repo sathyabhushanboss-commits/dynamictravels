@@ -135,6 +135,7 @@ function BookingInner() {
       days,
       km,
       localPackageIdx,
+      routePts,
       notes,
       price,
       payment,

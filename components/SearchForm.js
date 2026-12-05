@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TRIP_TYPES } from '@/lib/pricing';
 import PlaceInput from './PlaceInput';
-import { geocodeAddress, calcRouteKm } from '@/lib/geo';
+import { geocodeAddress, calcRouteKm, resolveAirportRoute } from '@/lib/geo';
 import { getLastSearch, saveLastSearch } from '@/lib/cookies';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
@@ -111,6 +111,12 @@ function SearchFormInner() {
   // idle | calculating | auto | error
   const [kmStatus, setKmStatus] = useState('idle');
 
+  // Trip type the fare actually uses. An Airport Transfer beyond 50 km of
+  // Bengaluru becomes Local; one touching another state becomes Outstation
+  // (see lib/trip-zone.js).
+  const [pricedTripType, setPricedTripType] = useState(tripType);
+  const [zoneMsg, setZoneMsg] = useState('');
+
   /*
   =======================================================
   ERROR
@@ -184,6 +190,9 @@ function SearchFormInner() {
   */
 
   useEffect(() => {
+    setPricedTripType(tripType);
+    setZoneMsg('');
+
     if (!usesRoute) {
       setKmStatus('idle');
       return;
@@ -211,6 +220,16 @@ function SearchFormInner() {
 
     (async () => {
       try {
+        if (tripType === 'airport') {
+          const r = await resolveAirportRoute(pickupPlace, dropPlace);
+          if (cancelled) return;
+          setKm(r.km);
+          setPricedTripType(r.tripType);
+          setZoneMsg(r.note);
+          setKmStatus('auto');
+          return;
+        }
+
         const stopPlaces = stops
           .filter((s) => s.place)
           .map((s) => s.place);
@@ -495,18 +514,25 @@ function SearchFormInner() {
     -------------------------------------------------------
     */
 
+    // Airport searches outside the airport zone are priced as Local /
+    // Outstation. A converted outstation trip is a same-day round trip.
+    const finalTripType = usesRoute ? pricedTripType : tripType;
+    const finalReturnDate =
+      tripType === 'outstation'
+        ? returnDate
+        : finalTripType === 'outstation'
+        ? date
+        : '';
+
     const searchParams =
       new URLSearchParams({
-        tripType,
+        tripType: finalTripType,
         pickup,
         drop,
         date,
         time,
 
-        returnDate:
-          tripType === 'outstation'
-            ? returnDate
-            : '',
+        returnDate: finalReturnDate,
 
         km: usesRoute
           ? String(km)
@@ -852,8 +878,17 @@ function SearchFormInner() {
                 "
               >
                 {km} km
+                {pricedTripType === 'outstation' && tripType !== 'outstation' ? ' round trip' : ''}
               </div>
             </Field>
+          )}
+
+        {usesRoute &&
+          kmStatus === 'auto' &&
+          zoneMsg && (
+            <p className="text-xs font-semibold leading-5 text-[#c45e13] sm:col-span-2 lg:col-span-4">
+              {zoneMsg}
+            </p>
           )}
       </div>
 

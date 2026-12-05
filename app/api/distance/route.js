@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { classifyAirportTrip, resolveStates } from '@/lib/trip-zone';
 
 // Keyless driving-distance calculation. The browser posts an ordered list of
 // points ({ lat, lng }) and we return total road distance in km.
@@ -92,5 +93,14 @@ export async function POST(req) {
   const factor = 1 + (isFinite(buffer) ? buffer : 0.1);
   const km = Math.max(1, Math.round(rawKm * factor));
 
-  return NextResponse.json({ ok: true, km, rawKm: Math.round(rawKm) });
+  // Airport searches also get the zone check (50 km radius / 300 km / other state),
+  // so the browser knows which trip type the fare must use.
+  let zone;
+  if (body?.airportZone) {
+    const ends = [points[0], points[points.length - 1]];
+    const states = await resolveStates(ends);
+    zone = classifyAirportTrip(ends, states, km);
+  }
+
+  return NextResponse.json({ ok: true, km, rawKm: Math.round(rawKm), ...(zone ? { zone } : {}) });
 }

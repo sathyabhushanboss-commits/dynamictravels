@@ -11,6 +11,7 @@ import { cookies } from 'next/headers';
 import { ADMIN_COOKIE, isAdminToken } from '@/lib/admin-auth';
 import { getUserSession } from '@/lib/session';
 import { getUser } from '@/lib/auth-db';
+import { classifyAirportTrip, resolveStates } from '@/lib/trip-zone';
 
 // ---------------------------------------------------------------------------
 // FIXES in this route
@@ -103,6 +104,37 @@ export async function POST(req) {
     const km = Math.max(0, Math.round(Number(body.km) || 0));
     const localPackageIdx = Math.max(0, Number(body.localPackageIdx) || 0);
 
+    // ---- Airport zone check ------------------------------------------------
+    // An "airport" fare is only allowed within 50 km of Bengaluru, inside
+    // Karnataka and under 300 km (lib/trip-zone.js). The search forms already
+    // switch such trips to Local / Outstation; this catches edited links.
+    let zoneWarning = '';
+    const pts = Array.isArray(body.routePts)
+      ? body.routePts.filter((p) => p && typeof p.lat === 'number' && typeof p.lng === 'number')
+      : [];
+    if (tripType === 'airport' && pts.length >= 2) {
+      const ends = [
+        { ...pts[0], address: String(body.pickup || '') },
+        { ...pts[pts.length - 1], address: String(body.drop || '') },
+      ];
+      const zone = classifyAirportTrip(ends, await resolveStates(ends), km);
+      if (zone.tripType !== 'airport') {
+        const why = zone.otherState
+          ? `goes to ${zone.otherState}`
+          : zone.longDistance
+          ? `is ${zone.roadKm} km`
+          : `goes ${zone.maxKmFromBlr} km from Bengaluru`;
+        if (!body.payment?.razorpayPaymentId) {
+          return NextResponse.json(
+            { error: `This route ${why}, so it can't be booked as an Airport Transfer. Please search again — it will be priced as ${zone.tripType === 'outstation' ? 'Outstation' : 'Local'}.` },
+            { status: 400 }
+          );
+        }
+        // Already paid online: never lose the booking, flag it for the team.
+        zoneWarning = `CHECK FARE: booked as Airport Transfer but route ${why} (should be ${zone.tripType}).`;
+      }
+    }
+
     // ---- Server-side fare (never trust the browser's numbers) -------------
     const rates = await getRatesData();
     let price = calculatePrice({
@@ -175,7 +207,7 @@ export async function POST(req) {
       days,
       km,
       passengers: body.passengers ? Number(body.passengers) || '' : '',
-      notes: body.notes || '',
+      notes: [zoneWarning, body.notes || ''].filter(Boolean).join(' | '),
       price,
       // Payment
       paymentOption: optionId,

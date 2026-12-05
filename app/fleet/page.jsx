@@ -9,7 +9,7 @@ import PlaceInput from "@/components/PlaceInput";
 import ConfirmationCard from "@/components/ConfirmationCard";
 import { Reveal, ParallaxImage, Stagger, StaggerItem } from "@/components/Motion";
 import { TRIP_TYPES, calculatePrice, formatINR } from "@/lib/pricing";
-import { calcRouteKm } from "@/lib/geo";
+import { calcRouteKm, resolveAirportRoute } from "@/lib/geo";
 import { getCustomer, saveCustomer, saveBookingRef } from "@/lib/cookies";
 import {
   ArrowRight,
@@ -378,6 +378,10 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
   const [localPackageIdx, setLocalPackageIdx] = useState(0);
   const [km, setKm] = useState(0);
   const [kmStatus, setKmStatus] = useState("idle"); // idle | calculating | auto | error
+  // Airport Transfer outside the airport zone is priced as Local / Outstation
+  // (see lib/trip-zone.js). zoneType is the trip type the fare really uses.
+  const [zoneType, setZoneType] = useState("");
+  const [zoneMsg, setZoneMsg] = useState("");
 
   // Quote-request fields
   const [name, setName] = useState("");
@@ -424,6 +428,8 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
 
   // Auto distance (same services as the home search form)
   useEffect(() => {
+    setZoneType("");
+    setZoneMsg("");
     if (!usesRoute || !pickupPlace || !dropPlace) {
       setKm(0);
       setKmStatus("idle");
@@ -433,6 +439,16 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
     setKmStatus("calculating");
     (async () => {
       try {
+        if (tripType === "airport") {
+          const r = await resolveAirportRoute(pickupPlace, dropPlace);
+          if (!cancelled) {
+            setKm(r.km);
+            setZoneType(r.tripType === "airport" ? "" : r.tripType);
+            setZoneMsg(r.note);
+            setKmStatus("auto");
+          }
+          return;
+        }
         const result =
           tripType === "outstation"
             ? await calcRouteKm(pickupPlace, pickupPlace, [dropPlace]) // round trip
@@ -450,6 +466,9 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
     };
   }, [usesRoute, tripType, pickupPlace, dropPlace]);
 
+  // Trip type the fare uses (differs from tripType only for converted airport trips)
+  const fareTripType = zoneType || tripType;
+
   const days = useMemo(() => {
     if (tripType !== "outstation" || !date || !returnDate) return 1;
     const diff = Math.round((new Date(returnDate) - new Date(date)) / 86400000);
@@ -461,17 +480,17 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
     return calculatePrice({
       vehicles: rates.vehicles,
       vehicleId: rateId,
-      tripType,
+      tripType: fareTripType,
       km,
       days,
       localPackageIdx,
       gstRate: rates.settings?.gstRate,
     });
-  }, [priced, rates, rateId, tripType, km, days, localPackageIdx]);
+  }, [priced, rates, rateId, fareTripType, km, days, localPackageIdx]);
 
   const optionSuffix = options.length > 1 ? ` — ${options[optionIdx].label}` : "";
   const displayName = `${vehicle.name}${optionSuffix}`;
-  const tripTypeLabel = TRIP_TYPES.find((t) => t.id === tripType)?.label || tripType;
+  const tripTypeLabel = TRIP_TYPES.find((t) => t.id === fareTripType)?.label || fareTripType;
 
   function validate() {
     if (!pickup.trim()) return "Please enter a pickup location.";
@@ -506,12 +525,12 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
         : [];
 
     const qs = new URLSearchParams({
-      tripType,
+      tripType: fareTripType,
       pickup,
       drop: needsDrop ? drop : "",
       date,
       time,
-      returnDate: tripType === "outstation" ? returnDate : "",
+      returnDate: tripType === "outstation" ? returnDate : fareTripType === "outstation" ? date : "",
       km: usesRoute ? String(km) : "0",
       stops: "[]",
       routePts: JSON.stringify(routePts),
@@ -539,7 +558,7 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
           name: name.trim(),
           phone: phone.trim(),
           email: email.trim(),
-          tripType,
+          tripType: fareTripType,
           tripTypeLabel: `${tripTypeLabel} (Quote request)`,
           vehicleId: rateId || slug(displayName),
           vehicleLabel: displayName,
@@ -550,7 +569,7 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
           stops: [],
           date,
           time,
-          returnDate: tripType === "outstation" ? returnDate : "",
+          returnDate: tripType === "outstation" ? returnDate : fareTripType === "outstation" ? date : "",
           days,
           km,
           passengers,
@@ -684,7 +703,7 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
               </div>
 
               {/* Local package picker */}
-              {priced && tripType === "local" && def.local?.packages?.length > 0 && (
+              {priced && fareTripType === "local" && def.local?.packages?.length > 0 && (
                 <div>
                   <Label>Package</Label>
                   <div className="flex flex-wrap gap-2">
@@ -706,9 +725,12 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
                     <Route size={14} className="text-brand" />
                   )}
                   {kmStatus === "calculating" && "Calculating distance…"}
-                  {kmStatus === "auto" && `${km} km ${tripType === "outstation" ? "round trip" : "by road"}`}
+                  {kmStatus === "auto" && `${km} km ${fareTripType === "outstation" ? "round trip" : "by road"}`}
                   {kmStatus === "error" && "Couldn't calculate the route — please re-select the places."}
                 </div>
+              )}
+              {usesRoute && kmStatus === "auto" && zoneMsg && (
+                <p className="text-xs font-semibold leading-5 text-brand">{zoneMsg}</p>
               )}
 
               {/* Quote-request contact fields */}
