@@ -51,7 +51,7 @@
         "oneway"
       ],
       "outstation": {
-        "da": 400,
+        "da": 500,
         "ratePerKm": 13,
         "minKmPerDay": 300
       },
