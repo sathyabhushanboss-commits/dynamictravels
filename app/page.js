@@ -815,14 +815,18 @@ function SeoContent() {
           <div className="mt-6 grid gap-6 text-[15px] leading-8 text-ink-soft md:grid-cols-2">
             <p>
               Dynamic Travels is an <strong className="text-ink">ISO 9001:2015 certified travel company in Bengaluru</strong> offering
-              reliable <strong className="text-ink">airport taxi service to Kempegowda International Airport</strong>, local cab rentals by the
-              hour and <strong className="text-ink">outstation cabs from Bangalore</strong> to Mysore, Coorg, Ooty, Chikmagalur, Wayanad, Hampi,
-              Goa, Tirupati and across Karnataka, Kerala and Tamil Nadu. Every booking shows a transparent fare with GST before you confirm.
+              reliable <strong className="text-ink"><Link href="/?tripType=airport#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">airport taxi service to Kempegowda International Airport</Link></strong>, <Link href="/?tripType=local#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">local cab rentals by the hour</Link>{' '}
+              and <strong className="text-ink"><Link href="/?tripType=outstation#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">outstation cabs from Bangalore</Link></strong> to{' '}
+              <Link href="/blog/bangalore-to-mysore-road-trip-guide" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Mysore</Link>, <Link href="/blog/coorg-travel-guide-from-bangalore" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Coorg</Link>,{' '}
+              <Link href="/blog/bangalore-to-ooty-road-trip-via-bandipur" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Ooty</Link>, <Link href="/blog/chikmagalur-coffee-trail-guide" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Chikmagalur</Link>,{' '}
+              <Link href="/blog/wayanad-travel-guide-from-bangalore" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Wayanad</Link>, <Link href="/blog/hampi-travel-guide-ruins-and-boulders" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Hampi</Link>,
+              Goa, Tirupati and across Karnataka, Kerala and Tamil Nadu — see all <Link href="/destinations" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">destinations from Bengaluru</Link>. Every booking shows a transparent fare with GST before you confirm.
             </p>
             <p>
-              Need more seats? Rent an <strong className="text-ink">Innova Crysta</strong> or <strong className="text-ink">Innova Hycross</strong> for
-              family trips, a <strong className="text-ink">Force Urbania</strong> or <strong className="text-ink">Tempo Traveller on rent in Bangalore</strong> for
-              12–20 people, or a <strong className="text-ink">mini bus and 50-seater coach</strong> for weddings, school trips, pilgrimages and corporate events.
+              Need more seats? Rent an <strong className="text-ink"><Link href="/fleet#innova-crysta" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Innova Crysta</Link></strong> or <strong className="text-ink"><Link href="/fleet#innova-hycross" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Innova Hycross</Link></strong> for
+              family trips, a <strong className="text-ink"><Link href="/fleet#urbania" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Force Urbania</Link></strong> or <strong className="text-ink"><Link href="/fleet#tempo-traveller" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Tempo Traveller on rent in Bangalore</Link></strong> for
+              12–20 people, or a <strong className="text-ink"><Link href="/fleet#bus" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">mini bus and 50-seater coach</Link></strong> for weddings, school trips, pilgrimages and{' '}
+              <Link href="/group-booking" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">corporate and group events</Link>.
               Our chauffeurs are verified and experienced, and our desk is open 24/7 on call and WhatsApp.
             </p>
           </div>

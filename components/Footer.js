@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SERVICE_LINKS, POPULAR_GUIDES } from "@/lib/internal-links";
 
 import {
   Phone,
@@ -54,14 +55,7 @@ const fleetLinks = [
   { name: "Large Bus", href: "/fleet#bus" },
 ];
 
-const serviceLinks = [
-  "Airport Transfers",
-  "Local Bengaluru Travel",
-  "Outstation Cabs",
-  "Corporate Travel",
-  "Wedding Transportation",
-  "Tour Packages",
-];
+const serviceLinks = SERVICE_LINKS;
 
 /* =========================================================
    TOP 100 BENGALURU AREAS
@@ -402,12 +396,37 @@ export default function Footer() {
 
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
             {serviceLinks.map((service) => (
-              <span
-                key={service}
-                className="text-sm text-white/65"
+              <Link
+                key={service.name}
+                href={service.href}
+                className="text-sm text-white/65 transition hover:text-brand-light"
               >
-                {service}
-              </span>
+                {service.name}
+              </Link>
+            ))}
+          </div>
+
+        </div>
+
+        {/* =================================================
+            TRAVEL GUIDES (internal links to the blog)
+        ================================================= */}
+
+        <div className="mt-10 border-t border-white/10 pt-8">
+
+          <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-light">
+            Popular Travel Guides
+          </h3>
+
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+            {POPULAR_GUIDES.map((guide) => (
+              <Link
+                key={guide.href}
+                href={guide.href}
+                className="text-sm text-white/65 transition hover:text-brand-light"
+              >
+                {guide.name}
+              </Link>
             ))}
           </div>
 

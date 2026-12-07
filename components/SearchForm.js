@@ -159,6 +159,26 @@ function SearchFormInner() {
 
   /*
   =======================================================
+  FOLLOW ?tripType= LINKS CLICKED WHILE ALREADY ON THIS PAGE
+  (e.g. footer "Airport Transfers" → /?tripType=airport#book)
+  =======================================================
+  */
+
+  const urlTripType = params.get('tripType');
+
+  useEffect(() => {
+    if (
+      urlTripType &&
+      urlTripType !== tripType &&
+      HOME_TRIP_TYPES.some((t) => t.id === urlTripType)
+    ) {
+      handleTripTypeChange(urlTripType);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTripType]);
+
+  /*
+  =======================================================
   REMEMBER LAST SEARCH (cookie, only with consent)
   Prefills trip type, pickup and drop for returning visitors
   unless the URL already carries a search.

@@ -892,8 +892,12 @@ export default function FleetPage() {
 
             <p className="mt-7 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
               Explore our premium cars, Urbania vehicles, Tempo Travellers and
-              buses for local travel, airport transfers, corporate journeys
-              and outstation tours.
+              buses for{" "}
+              <Link href="/?tripType=local#book" className="text-white underline decoration-brand-light/60 underline-offset-4 hover:text-brand-light">local travel</Link>,{" "}
+              <Link href="/?tripType=airport#book" className="text-white underline decoration-brand-light/60 underline-offset-4 hover:text-brand-light">airport transfers</Link>,{" "}
+              <Link href="/group-booking" className="text-white underline decoration-brand-light/60 underline-offset-4 hover:text-brand-light">corporate journeys</Link>{" "}
+              and{" "}
+              <Link href="/destinations" className="text-white underline decoration-brand-light/60 underline-offset-4 hover:text-brand-light">outstation tours</Link>.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">

@@ -7,6 +7,7 @@ import Footer from "@/components/Footer";
 import { Reveal, Stagger, StaggerItem, ParallaxImage } from "@/components/Motion";
 import { WhatsAppIcon } from "@/components/FloatingContact";
 import { waLink, telLink } from "@/lib/site";
+import { GUIDE_FOR_DESTINATION } from "@/lib/internal-links";
 import {
   ArrowRight,
   CalendarDays,
@@ -437,6 +438,7 @@ function DestinationCard({ destination: d }) {
     probe.src = d.image;
   }, [d.image]);
   const bookHref = `/?tripType=${d.slug === "bengaluru" ? "local" : "outstation"}&drop=${encodeURIComponent(d.name.split(" /")[0])}#book`;
+  const guide = GUIDE_FOR_DESTINATION[d.slug];
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-cream-line bg-white shadow-soft transition duration-300 hover:-translate-y-1.5 hover:shadow-lift">
@@ -474,6 +476,14 @@ function DestinationCard({ destination: d }) {
             </span>
           ))}
         </div>
+        {guide && (
+          <Link
+            href={`/blog/${guide.slug}`}
+            className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand"
+          >
+            Read the {guide.label} <ArrowRight size={14} />
+          </Link>
+        )}
         <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 pt-6">
           <Link
             href={bookHref}

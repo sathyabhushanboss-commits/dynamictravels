@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AUTHOR, POSTS, bookHref, formatDate, getPost, relatedPosts } from '@/lib/blog';
 import { SITE, waLink } from '@/lib/site';
+import { linkifyPost } from '@/lib/internal-links';
 
 export const dynamicParams = false;
 
@@ -57,6 +58,7 @@ export default function BlogPost({ params }) {
   const post = getPost(params.slug);
   if (!post) notFound();
   const related = relatedPosts(post.slug);
+  const linked = linkifyPost(post);
   const url = `${SITE.url}/blog/${post.slug}`;
 
   const schema = {
@@ -73,7 +75,7 @@ export default function BlogPost({ params }) {
         publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/images/dynamic-travels-logo.png` } },
         mainEntityOfPage: url,
         keywords: post.keywords.join(', '),
-        about: { '@type': 'TouristDestination', name: post.place },
+        about: { '@type': post.aboutType || 'TouristDestination', name: post.place },
       },
       {
         '@type': 'BreadcrumbList',
@@ -87,10 +89,10 @@ export default function BlogPost({ params }) {
   };
 
   const facts = [
-    [Route, 'From Bengaluru', post.facts.distance],
-    [Car, 'Drive time', post.facts.drive],
-    [Sun, 'Best time', post.facts.best],
-    [CalendarDays, 'Ideal stay', post.facts.stay],
+    [Route, post.factLabels?.distance || 'From Bengaluru', post.facts.distance],
+    [Car, post.factLabels?.drive || 'Drive time', post.facts.drive],
+    [Sun, post.factLabels?.best || 'Best time', post.facts.best],
+    [CalendarDays, post.factLabels?.stay || 'Ideal stay', post.facts.stay],
   ];
 
   return (
@@ -156,7 +158,15 @@ export default function BlogPost({ params }) {
               </h2>
               {s.p.map((para, j) => (
                 <p key={j} className="mt-4 text-[17px] leading-8 text-ink-soft">
-                  {para}
+                  {linked[i][j].map((piece, k) =>
+                    piece.href ? (
+                      <Link key={k} href={piece.href} className="font-semibold text-brand-dark underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+                        {piece.text}
+                      </Link>
+                    ) : (
+                      piece.text
+                    )
+                  )}
                 </p>
               ))}
               {s.tips && (
@@ -180,13 +190,13 @@ export default function BlogPost({ params }) {
           {/* CTA */}
           <div className="mt-14 overflow-hidden rounded-[28px] bg-ink p-7 text-white sm:p-9">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-brand-light">Plan this trip</p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">Ready for {post.place}?</h2>
+            <h2 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">{post.book?.title || `Ready for ${post.place}?`}</h2>
             <p className="mt-2 max-w-lg text-white/75">
               A comfortable car, a driver who knows the route, and a fare you see before you book.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={bookHref(post)} className="btn-shine inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-bold text-white shadow-brand hover:bg-brand-dark">
-                Book a cab to {post.place.split(' ')[0]} <ArrowRight size={17} />
+                {post.book?.label || `Book a cab to ${post.place.split(' ')[0]}`} <ArrowRight size={17} />
               </Link>
               <a
                 href={waLink(`Hello Dynamic Travels, I read your ${post.place} guide and would like to plan a trip.`)}
@@ -197,6 +207,15 @@ export default function BlogPost({ params }) {
                 Ask us on WhatsApp
               </a>
             </div>
+            <p className="mt-6 border-t border-white/10 pt-4 text-sm text-white/70">
+              Choose your ride:{' '}
+              <Link href="/fleet#sedan" className="font-semibold text-white underline underline-offset-4">sedan</Link>,{' '}
+              <Link href="/fleet#innova-crysta" className="font-semibold text-white underline underline-offset-4">Innova Crysta</Link>,{' '}
+              <Link href="/fleet#urbania" className="font-semibold text-white underline underline-offset-4">Force Urbania</Link> or{' '}
+              <Link href="/fleet#tempo-traveller" className="font-semibold text-white underline underline-offset-4">Tempo Traveller</Link>. Travelling as a big group? See{' '}
+              <Link href="/group-booking" className="font-semibold text-white underline underline-offset-4">group bookings</Link> or browse{' '}
+              <Link href="/destinations" className="font-semibold text-white underline underline-offset-4">more destinations</Link>.
+            </p>
           </div>
 
           {/* Author */}
