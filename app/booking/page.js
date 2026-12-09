@@ -312,7 +312,7 @@ function BookingInner() {
                     ))}
                   </ul>
                   <div className="mt-3 flex items-center justify-between border-t border-black/10 pt-3">
-                    <span className="font-display font-semibold text-asphalt">Total (incl. GST)</span>
+                    <span className="font-display font-semibold text-asphalt">{price.estimate ? 'Estimated fare (incl. GST)' : 'Total (incl. GST)'}</span>
                     <span className="font-display text-xl font-bold text-asphalt">{formatINR(price.total)}</span>
                   </div>
                   <div className="mt-1 text-xs text-asphalt/50">

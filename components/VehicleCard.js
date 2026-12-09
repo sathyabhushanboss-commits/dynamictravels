@@ -115,7 +115,7 @@ export default function VehicleCard({ vehicle, vehicles, tripType, km, days, gst
           ) : price?.subtotal !== undefined ? (
             <div className="sm:text-right">
               <span className="block font-display text-2xl font-extrabold text-asphalt">{formatINR(price.subtotal)}</span>
-              <span className="text-[11px] text-asphalt/40">+ GST · choose payment at checkout</span>
+              <span className="text-[11px] text-asphalt/40">{price.estimate ? 'Estimated fare · ' : ''}+ GST · choose payment at checkout</span>
             </div>
           ) : null}
           <button

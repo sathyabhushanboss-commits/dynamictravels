@@ -18,7 +18,7 @@ function whatsappUrl(b) {
     b.pickup ? `Pickup: ${b.pickup}` : null,
     b.drop ? `Drop: ${b.drop}` : null,
     b.date ? `Date: ${[b.date, b.time].filter(Boolean).join(' ')}` : null,
-    b.price?.enquiryOnly ? 'Fare: please share a quote' : `Fare: ${formatINR(b.price?.total)} (incl. GST)`,
+    b.price?.enquiryOnly ? 'Fare: please share a quote' : `${b.price?.estimate ? 'Estimated fare' : 'Fare'}: ${formatINR(b.price?.total)} (incl. GST)`,
     '',
     'Please confirm my booking.',
   ].filter((l) => l !== null);
@@ -48,7 +48,7 @@ export default function ConfirmationCard({ booking, onReset }) {
       {!booking.price?.enquiryOnly && (
         <div className="mt-4 rounded-xl bg-mist p-4">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-asphalt/70">Total fare (incl. GST)</span>
+            <span className="text-asphalt/70">{booking.price?.estimate ? 'Estimated fare (incl. GST)' : 'Total fare (incl. GST)'}</span>
             <span className="font-display text-lg font-bold text-asphalt">{formatINR(booking.price?.total)}</span>
           </div>
 
