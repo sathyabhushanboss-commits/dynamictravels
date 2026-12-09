@@ -18,7 +18,7 @@
 | Keyword content block + 100+ Bengaluru service areas | home + footer |
 
 ### Do this right after going live
-1. In `.env.local`, set `NEXT_PUBLIC_SITE_URL` to the real domain (e.g. `https://www.dynamictravels.in`). Canonicals, sitemap and schema all read it.
+1. The domain is fixed in `lib/site.js` (`SITE_URL = https://www.dynamictravelss.com`). Canonicals, sitemap and schema all read it; `NEXT_PUBLIC_SITE_URL` is no longer used for that.
 2. **Google Search Console** → add the domain → paste the verification code into `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` → redeploy → submit `https://YOUR-DOMAIN/sitemap.xml`.
 3. **Bing Webmaster Tools** → import from Search Console (or use `NEXT_PUBLIC_BING_SITE_VERIFICATION`).
 4. Add social profile URLs (`NEXT_PUBLIC_INSTAGRAM_URL`, `..._FACEBOOK_URL`, `..._YOUTUBE_URL`, `..._GOOGLE_BUSINESS_URL`). They go into the schema `sameAs` field.

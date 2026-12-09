@@ -6,14 +6,20 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   poweredByHeader: false,
   compress: true,
-  // Let browsers/CDNs cache images and icons instead of re-downloading them
-  // on every visit. A day fresh + a week of background revalidation, so a
-  // replaced image (same file name) still shows up within a day.
+  // next/image: serve AVIF (then WebP) sized to each screen, and keep the
+  // optimised copies cached for 30 days.
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 2592000,
+  },
+  // Let browsers/CDNs cache images and other static public media for 30 days
+  // (+1 day background revalidation). HTML, /api and /_next/static are not
+  // touched here. If you replace an image, give the new file a new name.
   async headers() {
-    const cache = [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }];
+    const cache = [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' }];
     return [
       { source: '/images/:path*', headers: cache },
-      { source: '/:file(icon-192.png|icon-512.png|og-image.jpg)', headers: cache },
+      { source: '/:file([^/]+\\.(?:png|jpg|jpeg|webp|avif|gif|svg|ico|mp4|webm|woff2?))', headers: cache },
     ];
   },
 };

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import LogoutButton from './LogoutButton';
+import IndexNowButton from './IndexNowButton';
 
 const TABS = [
   { href: '/admin/dashboard', label: 'Bookings' },
@@ -28,7 +29,10 @@ export default function AdminNav() {
           </a>
         ))}
       </div>
-      <LogoutButton />
+      <div className="flex items-start gap-3">
+        <IndexNowButton />
+        <LogoutButton />
+      </div>
     </div>
   );
 }

@@ -3,9 +3,10 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import FloatingContact from "@/components/FloatingContact";
 import CookieConsent from "@/components/CookieConsent";
+import Analytics from "@/components/Analytics";
 import LeadCapture from "@/components/LeadCapture";
 import { ScrollProgress } from "@/components/Motion";
-import { SITE, fullAddress } from "@/lib/site";
+import { SITE, SOCIAL_LINKS, fullAddress, mapsUrl } from "@/lib/site";
 
 /* =========================================================
    ON-PAGE SEO — site-wide defaults. Each page overrides title,
@@ -43,9 +44,11 @@ const KEYWORDS = [
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
+  // Template adds the brand once. Page titles pass only their own part
+  // (see lib/seo.js), so the full title never repeats "Dynamic Travels".
   title: {
-    default: "Force Urbania, Innova Crysta & Hycross Rental Bengaluru | Dynamic Travels",
-    template: "%s | Dynamic Travels Bengaluru",
+    default: "Force Urbania & Innova Rental Bengaluru | Dynamic Travels",
+    template: "%s | Dynamic Travels",
   },
   description: SITE.description,
   keywords: KEYWORDS,
@@ -54,7 +57,8 @@ export const metadata = {
   creator: SITE.name,
   publisher: SITE.name,
   category: "travel",
-  alternates: { canonical: "/" },
+  // No canonical here on purpose: every page sets its own (lib/seo.js),
+  // so child pages never inherit the homepage canonical.
   formatDetection: { telephone: true, email: true, address: true },
   openGraph: {
     type: "website",
@@ -105,7 +109,8 @@ export const viewport = {
    name, phone, address, hours and services in search results.
 ========================================================= */
 
-const sameAs = Object.values(SITE.social).filter(Boolean);
+// Filled social URLs + the Google Business Profile URL, if set. Omitted when empty.
+const sameAs = [...Object.values(SOCIAL_LINKS), SITE.social.google].filter(Boolean);
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -119,7 +124,7 @@ const jsonLd = {
       image: [`${SITE.url}/og-image.jpg`, `${SITE.url}/images/web/1.webp`, `${SITE.url}/images/web/4.webp`],
       description: SITE.description,
       telephone: SITE.phone,
-      email: SITE.email,
+      // Email deliberately not in the schema (kept out of the page HTML).
       priceRange: "₹₹",
       currenciesAccepted: "INR",
       paymentAccepted: "Cash, UPI, Credit Card, Debit Card, Net Banking",
@@ -131,6 +136,8 @@ const jsonLd = {
         postalCode: SITE.address.postalCode,
         addressCountry: SITE.address.country,
       },
+      geo: { "@type": "GeoCoordinates", latitude: SITE.geo.lat, longitude: SITE.geo.lng },
+      hasMap: mapsUrl,
       openingHoursSpecification: {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -138,6 +145,11 @@ const jsonLd = {
         closes: "23:59",
       },
       areaServed: [
+        { "@type": "Place", name: "Hebbal, Bengaluru" },
+        { "@type": "Place", name: "Kempapura, Bengaluru" },
+        { "@type": "Place", name: "Jakkur, Bengaluru" },
+        { "@type": "Place", name: "Yelahanka, Bengaluru" },
+        { "@type": "Place", name: "Manyata Tech Park, Bengaluru" },
         { "@type": "City", name: "Bengaluru" },
         { "@type": "State", name: "Karnataka" },
         { "@type": "State", name: "Tamil Nadu" },
@@ -178,19 +190,6 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-IN">
       <head>
-        {/* Google tag (gtag.js) — Google Ads AW-624365562 */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-624365562" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'AW-624365562');
-`,
-          }}
-        />
         <meta name="address" content={fullAddress} />
         <script
           type="application/ld+json"
@@ -203,6 +202,9 @@ export default function RootLayout({ children }) {
         <FloatingContact />
         <LeadCapture />
         <CookieConsent />
+        {/* Google tag (Ads AW-624365562 + optional GA4) and optional Meta Pixel,
+            loaded after the page is interactive. See components/Analytics.js. */}
+        <Analytics />
       </body>
     </html>
   );

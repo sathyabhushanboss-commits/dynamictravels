@@ -26,6 +26,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { track } from "@/lib/track";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917349016519";
@@ -580,6 +581,7 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
+      track("booking_submit", { form: "fleet_quote", trip_type: data.booking?.tripType || "" });
       setResult(data.booking);
       saveCustomer({ name: name.trim(), phone: phone.trim(), email: email.trim() });
       saveBookingRef(data.booking);
@@ -607,7 +609,7 @@ function FleetBookingModal({ vehicle, rates, onClose }) {
           {vehicle.images?.[0] && (
             <img
               src={vehicle.images[0]}
-              alt=""
+              alt={`${vehicle.name} — Dynamic Travels`}
               className="h-12 w-16 shrink-0 rounded-xl object-cover"
             />
           )}
@@ -943,6 +945,13 @@ export default function FleetPage() {
               </div>
             ))}
           </div>
+
+          <p className="-mt-6 mb-12 text-sm leading-7 text-black/60">
+            Our office is in Hebbal Kempapura, North Bengaluru. Renting one of these with a driver for a city day, a one-way drop or the
+            airport? See our <Link href="/taxi-service-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">Hebbal taxi service</Link>,{" "}
+            <Link href="/airport-taxi-from-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">Hebbal to airport cab fares</Link> and{" "}
+            <Link href="/tours-and-travels-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">group tours from Hebbal</Link>.
+          </p>
 
           {fleetCategories.map((category) => (
             <section key={category.category} id={category.anchor} className="mb-20 scroll-mt-28 last:mb-0">

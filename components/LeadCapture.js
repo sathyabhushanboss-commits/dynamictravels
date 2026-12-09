@@ -304,7 +304,7 @@ export default function LeadCapture() {
         >
           <div className="flex items-center gap-3 bg-[#075E54] px-5 py-4 text-white">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white">
-              <img src="/images/logo.webp" alt="" className="h-full w-full object-contain p-1" />
+              <img src="/images/logo.webp" alt="Dynamic Travels logo" className="h-full w-full object-contain p-1" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate font-display font-bold">{SITE.name}</p>

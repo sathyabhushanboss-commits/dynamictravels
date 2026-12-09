@@ -50,6 +50,13 @@ const TRAVEL_MOMENTS = [
   "/images/web/3dd-sm.webp",
 ];
 
+// Alt text for the moments above (same descriptions as on the homepage).
+const TRAVEL_MOMENT_ALTS = [
+  "Dynamic Travels team at the Dubai travel pavilion",
+  "Dynamic Travels team at a travel expo",
+  "Dynamic Travels receiving an industry award",
+];
+
 const services = [
   "Local Bangalore cab rentals",
   "Airport pickup and drop",
@@ -273,7 +280,7 @@ export default function AboutPage() {
                   <div className="aspect-video overflow-hidden">
                     <img
                       src={image}
-                      alt=""
+                      alt={TRAVEL_MOMENT_ALTS[index] || "Dynamic Travels travel moment"}
                       loading="lazy"
                       draggable="false"
                       className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"

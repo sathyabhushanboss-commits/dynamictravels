@@ -1,7 +1,8 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = { title: 'Cancellation & Refund Policy — Dynamic Travels' };
+export const metadata = pageMeta({"title": "Cancellation & Refund Policy", "description": "How to cancel a Dynamic Travels booking: the free cancellation window, late cancellations and no-shows, and notice needed for outstation and Tempo Traveller trips.", "path": "/cancellation-policy"});
 
 export default function CancellationPolicyPage() {
   return (

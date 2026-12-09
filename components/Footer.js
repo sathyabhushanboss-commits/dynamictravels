@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { prefillBooking } from "@/lib/booking-prefill";
+import EmailLink from "@/components/EmailLink";
 import { SERVICE_LINKS, POPULAR_GUIDES } from "@/lib/internal-links";
 
 import {
@@ -15,14 +18,26 @@ import {
   FaInstagram,
   FaFacebookF,
   FaLinkedinIn,
+  FaYoutube,
 } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { SITE, SOCIAL_LINKS, fullAddress, telLink } from "@/lib/site";
+
+// Footer social icons: only profiles with a URL in SOCIAL_LINKS are shown.
+const SOCIAL_ICONS = [
+  { key: "facebook", label: "Facebook", Icon: FaFacebookF },
+  { key: "instagram", label: "Instagram", Icon: FaInstagram },
+  { key: "x", label: "X (Twitter)", Icon: FaXTwitter },
+  { key: "linkedin", label: "LinkedIn", Icon: FaLinkedinIn },
+  { key: "youtube", label: "YouTube", Icon: FaYoutube },
+].filter((s) => SOCIAL_LINKS[s.key]);
 
 /* =========================================================
    BUSINESS DETAILS
 ========================================================= */
 
-const PHONE =
-  process.env.NEXT_PUBLIC_BUSINESS_PHONE || "+91 73490 16519";
+// Same NAP everywhere (lib/site.js).
+const PHONE = "+91 73490 16519";
 
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917349016519";
@@ -42,6 +57,7 @@ const quickLinks = [
   { name: "About Us", href: "/about" },
   { name: "Fleet", href: "/fleet" },
   { name: "Destinations", href: "/destinations" },
+  { name: "Areas We Serve", href: "/areas-we-serve" },
   { name: "Travel Blog", href: "/blog" },
   { name: "Contact", href: "/contact" },
 ];
@@ -63,7 +79,7 @@ const serviceLinks = SERVICE_LINKS;
 
 const bangaloreAreas = [
   "Hebbal",
-  "Kemppapura",
+  "Kempapura",
   "Manyata Tech Park",
   "Thanisandra",
   "Nagawara",
@@ -169,6 +185,9 @@ const bangaloreAreas = [
 ========================================================= */
 
 export default function Footer() {
+  // On the homepage, booking shortcuts prefill the form instead of
+  // linking to /?tripType=… (keeps homepage URLs clean).
+  const onHome = usePathname() === "/";
   const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     "Hello Dynamic Travels, I would like to enquire about your travel services."
   )}`;
@@ -312,74 +331,62 @@ export default function Footer() {
 
               {/* EMAIL */}
 
-              <a
-                href={`mailto:${EMAIL}`}
+              <EmailLink
+                email={EMAIL}
                 className="flex items-start gap-3 break-all text-sm text-white/65 transition hover:text-brand-light"
               >
-                <Mail
-                  size={17}
-                  className="mt-0.5 shrink-0 text-brand-light"
-                />
+                {(address) => (
+                  <>
+                    <Mail
+                      size={17}
+                      className="mt-0.5 shrink-0 text-brand-light"
+                    />
 
-                <span>{EMAIL}</span>
-              </a>
+                    <span>{address || "Email us"}</span>
+                  </>
+                )}
+              </EmailLink>
 
               {/* ADDRESS */}
 
-              <div className="flex items-start gap-3 text-sm leading-6 text-white/65">
+              {/* Name, address and phone exactly as on Google (NAP) */}
+              <address className="flex items-start gap-3 text-sm not-italic leading-6 text-white/65">
                 <MapPin
                   size={17}
                   className="mt-0.5 shrink-0 text-brand-light"
                 />
 
                 <span>
-                  No 91, 1st Floor, 11th A Cross,
+                  <strong className="font-semibold text-white/85">{SITE.name}</strong>
                   <br />
-                  Dasarahalli Main Rd,
+                  {fullAddress.replace(", India", "")}
                   <br />
-                  Near Kemppapura,
+                  <a href={telLink} className="transition hover:text-brand-light">{SITE.phoneDisplay}</a>
                   <br />
-                  Near Muthoot Finance,
-                  <br />
-                  Bhuvaneshwari Nagar, Hebbal,
-                  <br />
-                  Kemppapura, Bengaluru,
-                  <br />
-                  Karnataka 560024
+                  <span className="text-white/45">Landmark: near Muthoot Finance</span>
                 </span>
-              </div>
+              </address>
 
             </div>
 
             {/* SOCIAL MEDIA */}
 
-            <div className="mt-6 flex items-center gap-3">
-
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="rounded-full border border-white/10 bg-white/5 p-2 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
-              >
-                <FaInstagram size={17} />
-              </a>
-
-              <a
-                href="#"
-                aria-label="Facebook"
-                className="rounded-full border border-white/10 bg-white/5 p-2 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
-              >
-                <FaFacebookF size={17} />
-              </a>
-
-              <a
-                href="#"
-                aria-label="LinkedIn"
-                className="rounded-full border border-white/10 bg-white/5 p-2 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
-              >
-                <FaLinkedinIn size={17} />
-              </a>
-
-            </div>
+            {SOCIAL_ICONS.length > 0 && (
+              <div className="mt-6 flex items-center gap-3">
+                {SOCIAL_ICONS.map(({ key, label, Icon }) => (
+                  <a
+                    key={key}
+                    href={SOCIAL_LINKS[key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${SITE.name} on ${label}`}
+                    className="rounded-full border border-white/10 bg-white/5 p-2 text-white/80 transition hover:border-brand hover:bg-brand hover:text-white"
+                  >
+                    <Icon size={17} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>
@@ -395,15 +402,27 @@ export default function Footer() {
           </h3>
 
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-            {serviceLinks.map((service) => (
-              <Link
-                key={service.name}
-                href={service.href}
-                className="text-sm text-white/65 transition hover:text-brand-light"
-              >
-                {service.name}
-              </Link>
-            ))}
+            {serviceLinks.map((service) => {
+              const trip = service.href.match(/^\/\?tripType=([a-z]+)/)?.[1];
+              return onHome && trip ? (
+                <button
+                  key={service.name}
+                  type="button"
+                  onClick={() => prefillBooking({ tripType: trip })}
+                  className="text-sm text-white/65 transition hover:text-brand-light"
+                >
+                  {service.name}
+                </button>
+              ) : (
+                <Link
+                  key={service.name}
+                  href={service.href}
+                  className="text-sm text-white/65 transition hover:text-brand-light"
+                >
+                  {service.name}
+                </Link>
+              );
+            })}
           </div>
 
         </div>
@@ -439,7 +458,9 @@ export default function Footer() {
         <div className="mt-10 border-t border-white/10 pt-8">
 
           <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-light">
-            Areas We Serve in Bengaluru
+            <Link href="/areas-we-serve" className="transition hover:text-white">
+              Areas We Serve in Bengaluru
+            </Link>
           </h3>
 
           <p className="mt-3 max-w-4xl text-sm leading-7 text-white/65">

@@ -1,17 +1,8 @@
 import { SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 // SEO metadata for /my-bookings (the page itself is a client component).
-export const metadata = {
-  title: "My Bookings \u2014 Track Your Ride",
-  description: "Track your Dynamic Travels booking with the phone number you booked with.",
-  alternates: { canonical: "/my-bookings" },
-  openGraph: {
-    title: "My Bookings \u2014 Track Your Ride",
-    description: "Track your Dynamic Travels booking with the phone number you booked with.",
-    url: "/my-bookings",
-    images: ["/og-image.jpg"],
-  },
-};
+export const metadata = pageMeta({"title": "My Bookings — Track Your Ride", "description": "Track your Dynamic Travels booking with the phone number you booked with.", "path": "/my-bookings"});
 
 const breadcrumb = {
   "@context": "https://schema.org",

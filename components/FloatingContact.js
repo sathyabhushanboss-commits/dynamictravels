@@ -10,6 +10,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, CalendarCheck, Mail, Phone } from 'lucide-react';
 import { telLink, mailLink, waLink } from '@/lib/site';
+import { useMailHref } from './EmailLink';
 
 function WhatsAppIcon({ className = 'h-5 w-5' }) {
   return (
@@ -29,6 +30,8 @@ export default function FloatingContact() {
   const pathname = usePathname() || '';
   const [showTop, setShowTop] = useState(false);
   const [hover, setHover] = useState(null);
+  // Email link stays out of the server HTML (see components/EmailLink.js).
+  const mail = useMailHref();
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 700);
@@ -42,7 +45,7 @@ export default function FloatingContact() {
   const items = [
     { id: 'wa', label: 'Chat on WhatsApp', href: waLink(), onClick: openChat, cls: 'bg-[#25D366] text-white', icon: <WhatsAppIcon className="h-6 w-6" /> },
     { id: 'call', label: 'Call now', href: telLink, cls: 'bg-sky text-white', icon: <Phone size={21} /> },
-    { id: 'mail', label: 'Email us', href: mailLink(), cls: 'bg-brand text-white', icon: <Mail size={21} /> },
+    { id: 'mail', label: 'Email us', href: mail.href, cls: 'bg-brand text-white', icon: <Mail size={21} /> },
   ];
 
   return (
@@ -112,7 +115,7 @@ export default function FloatingContact() {
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white"><WhatsAppIcon className="h-5 w-5" /></span>
           WhatsApp
         </a>
-        <a href={mailLink()} className="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-brand-dark">
+        <a href={mail.href} aria-label="Email Dynamic Travels" className="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-bold text-brand-dark">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-light text-white"><Mail size={17} /></span>
           Email
         </a>

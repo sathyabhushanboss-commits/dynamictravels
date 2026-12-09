@@ -4,19 +4,9 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { AUTHOR, POSTS, formatDate } from '@/lib/blog';
 import { SITE } from '@/lib/site';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Travel Journal — Road Trips from Bengaluru',
-  description:
-    'Road trip guides from Bengaluru to Mysore, Coorg, Ooty, Hampi, Munnar and more — best travelled in a Force Urbania, Innova Crysta or Innova Hycross.',
-  alternates: { canonical: '/blog' },
-  openGraph: {
-    title: 'Travel Journal — Road Trips from Bengaluru',
-    description: 'Detailed guides to the best road trips from Bengaluru, by Sathyabhushan M N.',
-    url: '/blog',
-    images: ['/images/destinations/mysore.webp'],
-  },
-};
+export const metadata = pageMeta({"title": "Travel Blog — Road Trips from Bengaluru", "description": "Road trip guides from Bengaluru to Mysore, Coorg, Ooty, Hampi, Munnar and more — best travelled in a Force Urbania, Innova Crysta or Innova Hycross.", "path": "/blog", "image": "/images/destinations/mysore.webp"});
 
 function Card({ post, big = false }) {
   return (

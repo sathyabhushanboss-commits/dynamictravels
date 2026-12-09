@@ -19,6 +19,13 @@ import {
   Phone as PhoneIcon, Mail as MailIcon, Check as CheckIcon,
   Award as AwardIcon, MessageCircle as WhatsAppIcon
 } from "lucide-react";
+import EmailLink from "@/components/EmailLink";
+import { SITE, telLink, fullAddress, mapsUrl, directionsUrl } from "@/lib/site";
+
+// FLAGGED FOR THE OWNER: this address is on a different domain from the site
+// (dynamictravelss.com) and from the business email used everywhere else
+// (SITE.email). Left unchanged on purpose until confirmed.
+const CONTACT_PAGE_EMAIL = ["premium", "dynamictravels.com"].join("@");
 
 // ============================================================
 // SCROLL ANIMATION HOOK
@@ -717,8 +724,8 @@ export default function ContactPage() {
                     {/* Contact Details */}
                     <div className="space-y-4">
                       {[
-                        { icon: PhoneIcon, label: "Phone", value: "+91 734 901 6519", description: "24/7 Premium Support" },
-                        { icon: MailIcon, label: "Email", value: "premium@dynamictravels.com", description: "Bangalore Concierge" },
+                        { icon: PhoneIcon, label: "Phone", value: SITE.phoneDisplay, description: "24/7 Premium Support" },
+                        { icon: MailIcon, label: "Email", email: CONTACT_PAGE_EMAIL, description: "Bangalore Concierge" },
                         { icon: MapPinIcon, label: "Office", value: "Bangalore, Karnataka", description: "Premium Service Areas" },
                         { icon: ClockIcon, label: "Hours", value: "6:00 AM - 11:00 PM", description: "Daily. Trips run 24/7" }
                       ].map((item, idx) => (
@@ -729,7 +736,15 @@ export default function ContactPage() {
                             </div>
                             <div>
                               <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500">{item.label}</p>
-                              <p className="font-display text-lg font-bold text-ink">{item.value}</p>
+                              <p className="font-display text-lg font-bold text-ink">
+                                {item.email ? (
+                                  <EmailLink email={item.email} className="hover:text-brand">
+                                    {(address) => address || "Email us"}
+                                  </EmailLink>
+                                ) : (
+                                  item.value
+                                )}
+                              </p>
                               <p className="text-sm text-slate-500">{item.description}</p>
                             </div>
                           </div>
@@ -760,6 +775,47 @@ export default function ContactPage() {
                   </div>
                 </ScrollFadeUp>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FIND US — office address, lazy Google Map and directions */}
+        <section className="bg-white py-16 sm:py-20">
+          <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 lg:grid-cols-[1fr_1.3fr]">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-500">Find our office</p>
+              <h2 className="mt-2 font-display text-3xl font-bold uppercase text-ink">Dynamic Travels, Hebbal Kempapura</h2>
+              <address className="mt-4 not-italic text-[15px] leading-7 text-slate-600">
+                <strong className="text-ink">{SITE.name}</strong>
+                <br />
+                {fullAddress}
+                <br />
+                <a href={telLink} className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">{SITE.phoneDisplay}</a>
+              </address>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand">
+                  <MapPinIcon className="h-4 w-4" /> Get directions
+                </a>
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-6 py-3 text-sm font-semibold text-ink transition hover:border-brand/50">
+                  View on Google Maps
+                </a>
+              </div>
+              <p className="mt-6 text-sm leading-6 text-slate-500">
+                Booking from North Bengaluru? See our{" "}
+                <a href="/taxi-service-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">Hebbal taxi service</a>,{" "}
+                <a href="/airport-taxi-from-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">airport cabs from Hebbal</a> and{" "}
+                <a href="/tours-and-travels-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">tour packages from Hebbal</a>, or check the{" "}
+                <a href="/areas-we-serve" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand">areas we serve</a>.
+              </p>
+            </div>
+            <div className="overflow-hidden rounded-2xl border border-slate-100 shadow-sm">
+              <iframe
+                title="Dynamic Travels office on Google Maps"
+                src={`https://maps.google.com/maps?q=${SITE.geo.lat},${SITE.geo.lng}&z=16&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-80 w-full border-0 lg:h-full lg:min-h-[360px]"
+              />
             </div>
           </div>
         </section>
@@ -803,13 +859,13 @@ export default function ContactPage() {
                   <WhatsAppIcon className="h-4 w-4 text-brand" />
                   WhatsApp Us
                 </a>
-                <a
-                  href="mailto:premium@dynamictravels.com"
+                <EmailLink
+                  email={CONTACT_PAGE_EMAIL}
                   className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 backdrop-blur-sm px-8 py-4 font-display text-base font-semibold uppercase tracking-wide text-ink transition-shadow duration-300 hover:border-brand/50 hover:shadow-lg"
                 >
                   <MailIcon className="h-4 w-4" />
                   Email Us
-                </a>
+                </EmailLink>
               </div>
             </ScrollTada>
 

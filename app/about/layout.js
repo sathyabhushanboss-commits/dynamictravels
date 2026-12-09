@@ -1,17 +1,8 @@
 import { SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 // SEO metadata for /about (the page itself is a client component).
-export const metadata = {
-  title: "About Us — Urbania, Innova Crysta & Hycross Rentals",
-  description: "ISO 9001:2015 certified Bengaluru travel company renting Force Urbania, Innova Crysta and Innova Hycross with experienced drivers for tours and airport trips.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About Us — Urbania, Innova Crysta & Hycross Rentals",
-    description: "ISO 9001:2015 certified Bengaluru travel company renting Force Urbania, Innova Crysta and Innova Hycross with experienced drivers for tours and airport trips.",
-    url: "/about",
-    images: ["/og-image.jpg"],
-  },
-};
+export const metadata = pageMeta({"title": "About Us — Urbania & Innova Rentals", "description": "ISO 9001:2015 certified Bengaluru travel company renting Force Urbania, Innova Crysta and Innova Hycross with experienced drivers for tours and airport trips.", "path": "/about"});
 
 const breadcrumb = {
   "@context": "https://schema.org",

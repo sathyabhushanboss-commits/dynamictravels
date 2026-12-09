@@ -1,7 +1,8 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = { title: 'Terms & Conditions — Dynamic Travels' };
+export const metadata = pageMeta({"title": "Terms & Conditions", "description": "Booking, fare, payment and travel terms for cab, Innova, Urbania, Tempo Traveller and bus bookings with Dynamic Travels, Bengaluru.", "path": "/terms"});
 
 export default function TermsPage() {
   return (

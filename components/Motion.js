@@ -81,7 +81,7 @@ export function Parallax({ children, speed = 0.25, className = '' }) {
 }
 
 /** Full-bleed background image that drifts while the section scrolls past. */
-export function ParallaxImage({ src, alt = '', className = '', strength = 18, children, overlay = '' }) {
+export function ParallaxImage({ src, srcSet, sizes, alt = '', className = '', strength = 18, children, overlay = '' }) {
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
@@ -90,6 +90,8 @@ export function ParallaxImage({ src, alt = '', className = '', strength = 18, ch
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       <motion.img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         loading="lazy"
         decoding="async"

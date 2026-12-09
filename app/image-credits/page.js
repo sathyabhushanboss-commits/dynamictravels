@@ -1,11 +1,12 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import credits from '@/data/image-credits.json';
+import { pageMeta } from '@/lib/seo';
 
 // Destination photos come from Wikimedia Commons under Creative Commons /
 // public-domain licences, which require crediting the author and licence.
 
-export const metadata = { title: 'Photo Credits — Dynamic Travels' };
+export const metadata = pageMeta({"title": "Photo Credits", "description": "Credits and licences for the destination photos used on the Dynamic Travels website, sourced from Wikimedia Commons.", "path": "/image-credits"});
 
 const entries = Object.values(credits).sort((a, b) => a.place.localeCompare(b.place));
 

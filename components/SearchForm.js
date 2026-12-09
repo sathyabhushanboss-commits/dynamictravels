@@ -6,6 +6,7 @@ import { TRIP_TYPES } from '@/lib/pricing';
 import PlaceInput from './PlaceInput';
 import { geocodeAddress, calcRouteKm, resolveAirportRoute } from '@/lib/geo';
 import { getLastSearch, saveLastSearch } from '@/lib/cookies';
+import { PREFILL_EVENT } from '@/lib/booking-prefill';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -176,6 +177,30 @@ function SearchFormInner() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlTripType]);
+
+  /*
+  =======================================================
+  HOMEPAGE SHORTCUT BUTTONS (lib/booking-prefill.js)
+  Fill trip type / destination without changing the URL.
+  =======================================================
+  */
+
+  useEffect(() => {
+    function onPrefill(e) {
+      const { tripType: type, drop: dropName } = e.detail || {};
+      if (type && HOME_TRIP_TYPES.some((t) => t.id === type)) {
+        handleTripTypeChange(type);
+      }
+      if (dropName) {
+        setDrop(dropName);
+        setDropPlace(null);
+        geocodeAddress(dropName).then(setDropPlace).catch(() => {});
+      }
+    }
+    window.addEventListener(PREFILL_EVENT, onPrefill);
+    return () => window.removeEventListener(PREFILL_EVENT, onPrefill);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /*
   =======================================================

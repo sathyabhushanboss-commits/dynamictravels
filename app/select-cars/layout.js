@@ -1,18 +1,8 @@
 import { SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 // SEO metadata for /select-cars (the page itself is a client component).
-export const metadata = {
-  title: "Choose Your Vehicle — Urbania, Innova Crysta, Hycross",
-  description: "Compare Force Urbania, Innova Crysta, Innova Hycross, sedans and Tempo Travellers with live fares for your trip from Bengaluru.",
-  alternates: { canonical: "/select-cars" },
-  robots: { index: false, follow: false },
-  openGraph: {
-    title: "Choose Your Vehicle — Urbania, Innova Crysta, Hycross",
-    description: "Compare Force Urbania, Innova Crysta, Innova Hycross, sedans and Tempo Travellers with live fares for your trip from Bengaluru.",
-    url: "/select-cars",
-    images: ["/og-image.jpg"],
-  },
-};
+export const metadata = pageMeta({"title": "Choose Your Vehicle", "description": "Compare Force Urbania, Innova Crysta, Innova Hycross, sedans and Tempo Travellers with live fares for your trip from Bengaluru.", "path": "/select-cars", "extra": {"robots": {"index": false, "follow": false}}});
 
 const breadcrumb = {
   "@context": "https://schema.org",

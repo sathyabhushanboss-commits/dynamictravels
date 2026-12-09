@@ -1,7 +1,8 @@
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata = { title: 'Privacy Policy — Dynamic Travels' };
+export const metadata = pageMeta({"title": "Privacy Policy", "description": "How Dynamic Travels collects, uses and protects the details you share when you book a cab, Innova or Urbania with us in Bengaluru.", "path": "/privacy"});
 
 export default function PrivacyPage() {
   return (

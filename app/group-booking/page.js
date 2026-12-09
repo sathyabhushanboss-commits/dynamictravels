@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import ConfirmationCard from '@/components/ConfirmationCard';
 import { GroupIcon } from '@/components/Icons';
 import { vehiclesForTripType } from '@/lib/pricing';
+import { track } from '@/lib/track';
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -72,6 +73,7 @@ export default function GroupBookingPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Something went wrong');
+      track('booking_submit', { form: 'group_booking', trip_type: data.booking?.tripType || '' });
       setResult(data.booking);
     } catch (err) {
       setError(err.message + ' — please call or WhatsApp us directly instead.');

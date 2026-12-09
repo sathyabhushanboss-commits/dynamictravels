@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import { AUTHOR, POSTS, bookHref, formatDate, getPost, relatedPosts } from '@/lib/blog';
 import { SITE, waLink } from '@/lib/site';
 import { linkifyPost } from '@/lib/internal-links';
+import { pageMeta } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -17,23 +18,22 @@ export function generateMetadata({ params }) {
   const post = getPost(params.slug);
   if (!post) return {};
   const image = `${post.hero.img}.webp`;
-  return {
-    title: post.title,
+  const meta = pageMeta({
+    // Short <title> (keyword first); the full headline stays the H1 and og:title.
+    title: post.seoTitle || post.title,
     description: post.description,
-    keywords: post.keywords,
-    authors: [{ name: AUTHOR.name }],
-    alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.description,
-      url: `/blog/${post.slug}`,
-      publishedTime: post.date,
-      authors: [AUTHOR.name],
-      images: [{ url: image, alt: post.hero.alt }],
+    path: `/blog/${post.slug}`,
+    type: 'article',
+    image: { url: image, alt: post.hero.alt },
+    extra: {
+      keywords: post.keywords,
+      authors: [{ name: AUTHOR.name }],
+      openGraph: { publishedTime: post.date, authors: [AUTHOR.name] },
     },
-    twitter: { card: 'summary_large_image', title: post.title, description: post.description, images: [image] },
-  };
+  });
+  meta.openGraph.title = post.title;
+  meta.twitter.title = post.title;
+  return meta;
 }
 
 const anchor = (i) => `section-${i + 1}`;

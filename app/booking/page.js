@@ -10,6 +10,7 @@ import RouteMapEmbed from '@/components/RouteMapEmbed';
 import { TRIP_TYPES, calculatePrice, formatINR } from '@/lib/pricing';
 import { DEFAULT_PAYMENT_OPTION, ONLINE_FEE_RATE, PAYMENT_OPTIONS, paymentBreakdown } from '@/lib/payments';
 import { getCustomer, saveCustomer, saveBookingRef } from '@/lib/cookies';
+import { track } from '@/lib/track';
 
 const RAZORPAY_SRC = 'https://checkout.razorpay.com/v1/checkout.js';
 
@@ -147,6 +148,7 @@ function BookingInner() {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Something went wrong');
+    track('booking_submit', { form: 'booking', trip_type: data.booking?.tripType || '' });
     setResult(data.booking);
     saveCustomer({ name: booking.name, phone: booking.phone, email: booking.email });
     saveBookingRef(data.booking);

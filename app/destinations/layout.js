@@ -1,17 +1,8 @@
 import { SITE } from "@/lib/site";
+import { pageMeta } from "@/lib/seo";
 
 // SEO metadata for /destinations (the page itself is a client component).
-export const metadata = {
-  title: "Road Trips in Urbania, Innova Crysta & Hycross",
-  description: "Plan trips from Bengaluru to Mysore, Coorg, Ooty, Chikmagalur, Hampi and Kerala in a Force Urbania, Innova Crysta or Innova Hycross with a driver.",
-  alternates: { canonical: "/destinations" },
-  openGraph: {
-    title: "Road Trips in Urbania, Innova Crysta & Hycross",
-    description: "Plan trips from Bengaluru to Mysore, Coorg, Ooty, Chikmagalur, Hampi and Kerala in a Force Urbania, Innova Crysta or Innova Hycross with a driver.",
-    url: "/destinations",
-    images: ["/og-image.jpg"],
-  },
-};
+export const metadata = pageMeta({"title": "Destinations & Road Trips from Bengaluru", "description": "Plan trips from Bengaluru to Mysore, Coorg, Ooty, Chikmagalur, Hampi and Kerala in a Force Urbania, Innova Crysta or Innova Hycross with a driver.", "path": "/destinations"});
 
 const breadcrumb = {
   "@context": "https://schema.org",

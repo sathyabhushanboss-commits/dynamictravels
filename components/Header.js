@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Mail, Menu, MessageCircle, Phone, X, ArrowRight, ShieldCheck, UserRound } from "lucide-react";
 import { SITE, telLink, mailLink, waLink } from "@/lib/site";
+import EmailLink, { DEFAULT_EMAIL_SUBJECT } from "@/components/EmailLink";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -59,9 +60,13 @@ export default function Header() {
             <a href={telLink} className="flex items-center gap-2 transition hover:text-brand-light">
               <Phone size={14} /> {SITE.phoneDisplay}
             </a>
-            <a href={mailLink()} className="flex items-center gap-2 transition hover:text-brand-light">
-              <Mail size={14} /> {SITE.email}
-            </a>
+            <EmailLink subject={DEFAULT_EMAIL_SUBJECT} className="flex items-center gap-2 transition hover:text-brand-light">
+              {(address) => (
+                <>
+                  <Mail size={14} /> {address || "Email us"}
+                </>
+              )}
+            </EmailLink>
           </div>
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2">
@@ -212,9 +217,9 @@ export default function Header() {
                   <a href={waLink()} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1 rounded-2xl bg-[#E8F9EF] py-3 text-xs font-bold text-[#128C4B]">
                     <MessageCircle size={18} /> WhatsApp
                   </a>
-                  <a href={mailLink()} className="flex flex-col items-center gap-1 rounded-2xl bg-brand-50 py-3 text-xs font-bold text-brand-dark">
+                  <EmailLink subject={DEFAULT_EMAIL_SUBJECT} className="flex flex-col items-center gap-1 rounded-2xl bg-brand-50 py-3 text-xs font-bold text-brand-dark">
                     <Mail size={18} /> Email
-                  </a>
+                  </EmailLink>
                 </div>
               </div>
             </motion.aside>

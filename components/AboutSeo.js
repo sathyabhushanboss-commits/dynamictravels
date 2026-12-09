@@ -113,10 +113,7 @@ function Row({ section, isOpen, onToggle }) {
       </button>
 
       <div
-        className="grid overflow-hidden transition-[grid-template-rows] duration-500 ease-out"
-        style={{
-          gridTemplateRows: isOpen ? "1fr" : "0fr",
-        }}
+        className={`grid overflow-hidden transition-[grid-template-rows] duration-500 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="min-h-0">
           <div className="flex flex-col gap-3 pb-7 pl-0 sm:flex-row sm:gap-8 sm:pb-8 sm:pl-[52px]">

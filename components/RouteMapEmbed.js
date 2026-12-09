@@ -29,8 +29,7 @@ export default function RouteMapEmbed({ points }) {
       <iframe
         title="Route map"
         src={src}
-        className="h-64 w-full sm:h-72"
-        style={{ border: 0 }}
+        className="h-64 w-full border-0 sm:h-72"
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
         allowFullScreen

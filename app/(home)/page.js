@@ -1,8 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import ReactDOM from "react-dom";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -37,23 +37,20 @@ import Footer from "@/components/Footer";
 import SearchForm from "@/components/SearchForm";
 import { Reveal, Stagger, StaggerItem, ParallaxImage, Parallax, CountUp } from "@/components/Motion";
 import { WhatsAppIcon, WHATSAPP_EVENT } from "@/components/FloatingContact";
-import { SITE, telLink, mailLink, waLink } from "@/lib/site";
+import { SITE, telLink, waLink } from "@/lib/site";
 import { getCustomer, getRecentBookings } from "@/lib/cookies";
 import { formatINR } from "@/lib/pricing";
+import { prefillBooking } from "@/lib/booking-prefill";
+import EmailLink, { DEFAULT_EMAIL_SUBJECT } from "@/components/EmailLink";
 
 /* =========================================================
    IMAGES — optimized WebP copies of the original photos
    (public/images/web/*.webp, ~95% smaller than the PNGs)
 ========================================================= */
 
-const pic = (name) => ({
-  src: `/images/web/${name}.webp`,
-  srcSet: `/images/web/${name}-sm.webp 800w, /images/web/${name}.webp 1600w`,
-});
-const destPic = (slug) => ({
-  src: `/images/destinations/${slug}.webp`,
-  srcSet: `/images/destinations/${slug}-sm.webp 800w, /images/destinations/${slug}.webp 1600w`,
-});
+// next/image source for a /images/web photo: Next serves AVIF/WebP at the
+// width each screen actually needs, so phones no longer get 1600px files.
+const webSrc = (name) => `/images/web/${name}.webp`;
 
 const HERO_SLIDES = [
   { name: "1", place: "Force Urbania" },
@@ -114,12 +111,12 @@ const DESTINATIONS = [
 ];
 
 const MOMENTS = [
-  { img: "2dd", alt: "Dynamic Travels team at a travel expo" },
-  { img: "1dt", alt: "Dynamic Travels stall at Karnataka Tourism expo" },
-  { img: "1dd", alt: "Dynamic Travels team at the Dubai travel pavilion" },
-  { img: "3dd", alt: "Dynamic Travels receiving an industry award" },
-  { img: "2dt", alt: "Dynamic Travels at Karnataka tourism stall" },
-  { img: "4dt", alt: "Dynamic Travels founders at a tourism event" },
+  { img: "2dd", w: 1600, h: 1200, alt: "Dynamic Travels team at a travel expo" },
+  { img: "1dt", w: 1600, h: 2133, alt: "Dynamic Travels stall at Karnataka Tourism expo" },
+  { img: "1dd", w: 1280, h: 960, alt: "Dynamic Travels team at the Dubai travel pavilion" },
+  { img: "3dd", w: 1402, h: 1122, alt: "Dynamic Travels receiving an industry award" },
+  { img: "2dt", w: 1200, h: 1600, alt: "Dynamic Travels at Karnataka tourism stall" },
+  { img: "4dt", w: 1200, h: 1600, alt: "Dynamic Travels founders at a tourism event" },
 ];
 
 const FAQS = [
@@ -148,13 +145,16 @@ function Hero() {
   return (
     <section className="bg-white">
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#eef2f4]">
-        <img
+        <Image
           key={current.name}
-          {...pic(current.name)}
+          src={webSrc(current.name)}
+          fill
           sizes="100vw"
+          quality={70}
           alt={`Dynamic Travels — ${current.place}`}
-          fetchPriority={slide === 0 ? "high" : "auto"}
-          className="h-full w-full object-contain"
+          // Only the first banner is the LCP image; later slides load normally.
+          priority={slide === 0}
+          className="object-contain"
         />
       </div>
 
@@ -287,12 +287,12 @@ function TrustStrip() {
       href="/fleet"
       className="group/card relative block h-40 w-60 shrink-0 overflow-hidden rounded-3xl bg-white shadow-lift ring-4 ring-white/40 transition duration-300 hover:-translate-y-1 hover:ring-white sm:h-48 sm:w-72"
     >
-      <img
-        src={`/images/web/${v.img}-sm.webp`}
+      <Image
+        src={webSrc(v.img)}
+        fill
+        sizes="(min-width: 640px) 288px, 240px"
         alt={`${v.name} on rent in Bengaluru`}
-        loading="lazy"
-        decoding="async"
-        className="h-full w-full object-cover transition duration-700 group-hover/card:scale-110"
+        className="object-cover transition duration-700 group-hover/card:scale-110"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
       <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-ink">
@@ -417,8 +417,8 @@ function Services() {
 
   function go(service) {
     if (service.trip) {
-      router.replace(`/?tripType=${service.trip}`, { scroll: false });
-      setTimeout(() => document.getElementById("book")?.scrollIntoView({ behavior: "smooth" }), 50);
+      // Prefill the form in place — no ?tripType= in the URL.
+      prefillBooking({ tripType: service.trip });
     } else {
       router.push(service.href);
     }
@@ -504,7 +504,7 @@ function FleetShowcase() {
           >
             <div className="relative aspect-[16/10] overflow-hidden bg-cream-deep">
               {f.img ? (
-                <img {...pic(f.img)} sizes="360px" alt={`${f.name} rental in Bengaluru — Dynamic Travels`} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
+                <Image src={webSrc(f.img)} fill sizes="(min-width: 640px) 340px, 82vw" alt={`${f.name} rental in Bengaluru — Dynamic Travels`} className="object-cover transition duration-700 group-hover:scale-110" />
               ) : (
                 <div className="flex h-full items-center justify-center text-sm font-semibold uppercase tracking-[0.18em] text-ink-mute">Photos coming soon</div>
               )}
@@ -550,7 +550,7 @@ function FleetShowcase() {
 
 function ParallaxBanner() {
   return (
-    <ParallaxImage src="/images/web/4.webp" alt="Dynamic Travels Urbania at sunset by the coast" strength={16} overlay="bg-gradient-to-r from-ink/75 via-ink/30 to-transparent" className="min-h-[70vh]">
+    <ParallaxImage src="/images/web/4.webp" srcSet="/images/web/4-sm.webp 800w, /images/web/4.webp 1600w" sizes="100vw" alt="Dynamic Travels Urbania at sunset by the coast" strength={16} overlay="bg-gradient-to-r from-ink/75 via-ink/30 to-transparent" className="min-h-[70vh]">
       <div className="mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-center px-5 py-24 sm:px-8">
         <Reveal>
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-brand-light">Weekend plans?</p>
@@ -582,10 +582,10 @@ function WhyUs() {
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
         <div className="relative h-[460px] sm:h-[560px]">
           <Parallax speed={0.18} className="absolute left-0 top-0 h-[78%] w-[72%]">
-            <img {...pic("2")} sizes="(min-width:1024px) 40vw, 72vw" alt="Dynamic Travels Innova at Vidhana Soudha" loading="lazy" className="h-full w-full rounded-[32px] object-cover shadow-lift" />
+            <Image src={webSrc("2")} fill sizes="(min-width:1024px) 40vw, 72vw" alt="Dynamic Travels Innova at Vidhana Soudha" className="rounded-[32px] object-cover shadow-lift" />
           </Parallax>
           <Parallax speed={-0.22} className="absolute bottom-0 right-0 h-[56%] w-[55%]">
-            <img {...pic("crysta12")} sizes="(min-width:1024px) 30vw, 55vw" alt="Innova Crysta interior comfort" loading="lazy" className="h-full w-full rounded-[32px] border-[6px] border-white object-cover shadow-lift" />
+            <Image src={webSrc("crysta12")} fill sizes="(min-width:1024px) 30vw, 55vw" alt="Innova Crysta interior comfort" className="rounded-[32px] border-[6px] border-white object-cover shadow-lift" />
           </Parallax>
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
@@ -681,11 +681,13 @@ function DestinationsPreview() {
         <Stagger className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
           {DESTINATIONS.map((d, i) => (
             <StaggerItem key={d.name} className={i === 0 ? "lg:col-span-2 lg:row-span-2" : i === 3 ? "lg:col-span-2" : ""}>
-              <Link
-                href={`/?tripType=outstation&drop=${encodeURIComponent(d.name.split(" ")[0])}#book`}
-                className={`group relative block h-full overflow-hidden rounded-[28px] shadow-soft ${i === 0 ? "min-h-[340px] lg:min-h-[520px]" : "min-h-[250px]"}`}
+              <button
+                type="button"
+                onClick={() => prefillBooking({ tripType: "outstation", drop: d.name.split(" ")[0] })}
+                aria-label={`Book a trip to ${d.name}`}
+                className={`group relative block h-full w-full overflow-hidden rounded-[28px] text-left shadow-soft ${i === 0 ? "min-h-[340px] lg:min-h-[520px]" : "min-h-[250px]"}`}
               >
-                <img {...destPic(d.img)} sizes="(min-width:1024px) 50vw, 100vw" alt={`${d.name} trip from Bengaluru`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1.2s] group-hover:scale-110" />
+                <Image src={`/images/destinations/${d.img}.webp`} fill sizes={i === 0 || i === 3 ? "(min-width:1024px) 50vw, (min-width:768px) 50vw, 100vw" : "(min-width:1024px) 25vw, (min-width:768px) 50vw, 100vw"} alt={`${d.name} trip from Bengaluru`} className="object-cover transition duration-[1.2s] group-hover:scale-110" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">
@@ -697,7 +699,7 @@ function DestinationsPreview() {
                     Book this trip <ArrowRight size={15} />
                   </span>
                 </div>
-              </Link>
+              </button>
             </StaggerItem>
           ))}
         </Stagger>
@@ -727,7 +729,7 @@ function Moments() {
                 transition={{ delay: i * 0.08 }}
                 className="mb-4 break-inside-avoid overflow-hidden rounded-3xl"
               >
-                <img {...pic(m.img)} sizes="300px" alt={m.alt} loading="lazy" className="w-full object-cover transition duration-700 hover:scale-105" />
+                <Image src={webSrc(m.img)} width={m.w} height={m.h} sizes="(min-width: 1024px) 300px, 50vw" alt={m.alt} className="h-auto w-full object-cover transition duration-700 hover:scale-105" />
               </motion.div>
             ))}
           </div>
@@ -735,7 +737,7 @@ function Moments() {
 
         <Reveal x={40} y={0} className="lg:pt-24">
           <div className="sticky top-28 rounded-[32px] bg-white p-4 text-ink shadow-lift">
-            <img {...pic("dynamic-travels-certificate")} sizes="420px" alt="Dynamic Travels ISO 9001:2015 certificate for car rental service" loading="lazy" className="w-full rounded-3xl" />
+            <Image src={webSrc("dynamic-travels-certificate")} width={1100} height={1557} sizes="(min-width: 1024px) 420px, 90vw" alt="Dynamic Travels ISO 9001:2015 certificate for car rental service" className="h-auto w-full rounded-3xl" />
             <div className="flex items-center gap-3 p-4">
               <BadgeCheck className="text-brand" size={28} />
               <div>
@@ -815,8 +817,8 @@ function SeoContent() {
           <div className="mt-6 grid gap-6 text-[15px] leading-8 text-ink-soft md:grid-cols-2">
             <p>
               Dynamic Travels is an <strong className="text-ink">ISO 9001:2015 certified travel company in Bengaluru</strong> offering
-              reliable <strong className="text-ink"><Link href="/?tripType=airport#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">airport taxi service to Kempegowda International Airport</Link></strong>, <Link href="/?tripType=local#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">local cab rentals by the hour</Link>{' '}
-              and <strong className="text-ink"><Link href="/?tripType=outstation#book" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">outstation cabs from Bangalore</Link></strong> to{' '}
+              reliable <strong className="text-ink"><button type="button" onClick={() => prefillBooking({ tripType: "airport" })} className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">airport taxi service to Kempegowda International Airport</button></strong>, <button type="button" onClick={() => prefillBooking({ tripType: "local" })} className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">local cab rentals by the hour</button>{' '}
+              and <strong className="text-ink"><button type="button" onClick={() => prefillBooking({ tripType: "outstation" })} className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">outstation cabs from Bangalore</button></strong> to{' '}
               <Link href="/blog/bangalore-to-mysore-road-trip-guide" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Mysore</Link>, <Link href="/blog/coorg-travel-guide-from-bangalore" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Coorg</Link>,{' '}
               <Link href="/blog/bangalore-to-ooty-road-trip-via-bandipur" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Ooty</Link>, <Link href="/blog/chikmagalur-coffee-trail-guide" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Chikmagalur</Link>,{' '}
               <Link href="/blog/wayanad-travel-guide-from-bangalore" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Wayanad</Link>, <Link href="/blog/hampi-travel-guide-ruins-and-boulders" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">Hampi</Link>,
@@ -828,6 +830,13 @@ function SeoContent() {
               12–20 people, or a <strong className="text-ink"><Link href="/fleet#bus" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">mini bus and 50-seater coach</Link></strong> for weddings, school trips, pilgrimages and{' '}
               <Link href="/group-booking" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">corporate and group events</Link>.
               Our chauffeurs are verified and experienced, and our desk is open 24/7 on call and WhatsApp.
+            </p>
+            <p className="md:col-span-2">
+              Our office is in Hebbal Kempapura, so North Bengaluru is home ground: book a{' '}
+              <Link href="/taxi-service-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">taxi service in Hebbal</Link> for city trips, an{' '}
+              <Link href="/airport-taxi-from-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">airport taxi from Hebbal</Link> at a fixed fare, or plan a trip with our{' '}
+              <Link href="/tours-and-travels-in-hebbal" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">tours and travels team in Hebbal</Link>. We also cover{' '}
+              <Link href="/areas-we-serve" className="font-semibold text-ink underline decoration-brand/40 underline-offset-4 hover:text-brand-dark">areas across Bengaluru</Link>.
             </p>
           </div>
         </Reveal>
@@ -846,7 +855,7 @@ function FinalCta() {
       <Reveal>
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] bg-brand-gradient p-8 text-white shadow-brand sm:p-14">
           <div className="dot-grid absolute inset-0" />
-          <img src="/images/web/urbania12-sm.webp" alt="" aria-hidden="true" loading="lazy" className="pointer-events-none absolute -bottom-6 -right-10 hidden w-[46%] max-w-xl drop-shadow-2xl lg:block" />
+          <Image src={webSrc("urbania12")} width={1600} height={900} sizes="(min-width: 1024px) 576px, 1px" alt="Force Urbania luxury van from Dynamic Travels" className="pointer-events-none absolute -bottom-6 -right-10 hidden h-auto w-[46%] max-w-xl drop-shadow-2xl lg:block" />
           <div className="relative max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/80">Ready when you are</p>
             <h2 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">Your ride is one tap away.</h2>
@@ -861,9 +870,9 @@ function FinalCta() {
               <a href={telLink} className="inline-flex items-center justify-center gap-2 rounded-full bg-sky px-7 py-4 font-bold text-white hover:bg-sky-deep">
                 <Phone size={18} /> Call Now
               </a>
-              <a href={mailLink()} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/60 px-7 py-4 font-bold text-white hover:bg-white/10">
+              <EmailLink subject={DEFAULT_EMAIL_SUBJECT} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/60 px-7 py-4 font-bold text-white hover:bg-white/10">
                 <Mail size={18} /> Email
-              </a>
+              </EmailLink>
             </div>
             <p className="mt-6 flex items-center gap-2 text-sm text-white/80">
               <Clock size={15} /> {SITE.hours}
@@ -880,14 +889,7 @@ function FinalCta() {
 ========================================================= */
 
 export default function Home() {
-  // Start downloading the first banner immediately (right size per screen).
-  ReactDOM.preload("/images/web/1.webp", {
-    as: "image",
-    imageSrcSet: "/images/web/1-sm.webp 800w, /images/web/1.webp 1600w",
-    imageSizes: "100vw",
-    fetchPriority: "high",
-  });
-
+  // The first hero banner is preloaded by next/image (priority) in <Hero />.
   return (
     <main className="min-h-screen overflow-x-hidden bg-cream">
       <Header />
